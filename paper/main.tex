@@ -1,0 +1,573 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1.06in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\hypersetup{
+  pdftitle={Rational Quadratic Multipliers and Sum-of-Squares Lengths for the Robinson Sextic},
+  pdfauthor={Haohe Chen},
+  pdfsubject={Rational sums of squares of ternary octics},
+  pdfkeywords={Robinson sextic, sums of squares, rational quadratic forms, Lean 4}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cP}{\mathcal P}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\adj}{adj}
+\DeclareMathOperator{\rank}{rank}
+\newtheorem{theorem}{Theorem}
+\newlist{clauses}{enumerate}{1}
+\setlist[clauses]{label=\textup{(\alph*)},leftmargin=2.1em,labelsep=.55em,
+  topsep=.35em,itemsep=.28em,parsep=0pt,partopsep=0pt}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{1em}
+\setlength{\parindent}{1.25em}
+\raggedbottom
+
+\title{Rational Quadratic Multipliers and\\
+  Sum-of-Squares Lengths for the Robinson Sextic}
+\author{Haohe Chen\\[2pt]\small Independent Researcher}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let \(R\) be the Robinson ternary sextic and \(q_Q(X)=X\T QX\) for a
+symmetric rational matrix \(Q\). We prove that \(q_QR\) is a sum of
+squares in \(\Q[x,y,z]\) exactly when \(\tr Q\ge0\) and
+\(2\tr(Q^2)\le(\tr Q)^2\), including equality. Rational orthogonal
+conjugation of \(Q\) preserves every square budget. For a positive
+rational multiple of a diagonal of three positive rational squares,
+four squares can be removed and the remaining budget is determined by
+a single rational number, the scaled Heron product. This gives an infinite
+family of octics of rational length eight. The same five-dimensional
+quadratic form transfers every budget to the Motzkin and cyclic
+Choi--Lam sextics, with a cyclic permutation of the mixed coefficients
+in the latter case. We determine their rational three-square loci.
+At the common multiplier \((x-y)^2+2z^2\) the two lengths are three
+and four, respectively.
+\end{abstract}
+
+\section{Introduction and main results}
+
+For a fixed nonnegative ternary sextic \(F\), which rational quadratics
+\(q\) make \(qF\) a polynomial sum of squares over \(\Q\)? When such a
+representation exists, what is its least length? Consider the Robinson form
+\begin{equation}\label{eq:robinson}
+ R=\sum_{i=1}^3 x_i^6-\sum_{i\ne j}x_i^4x_j^2+3x^2y^2z^2,
+ \qquad X=(x_1,x_2,x_3)\T=(x,y,z)\T .
+\end{equation}
+Reznick gives a real sum-of-squares test for a diagonal multiplier
+\(a^2x^2+b^2y^2+c^2z^2\). The three side lengths \(a,b,c\ge0\) must
+form a possibly degenerate triangle. Reznick \cite[p.~2833]{reznick}
+traces the diagonal calculation back to Robinson \cite[p.~273]{robinson}.
+A rotation that diagonalizes a multiplier generally changes the sextic
+as well. For instance, \(R(1,0,0)=1\) and \(R(3/5,4/5,0)=49/625\)
+at two rational unit vectors.
+
+Write \(\cP=\Q[x,y,z]\), let \(Q\in\Sym_3(\Q)\), and set
+\(q_Q=X\T QX\), \(T=\tr Q\), and \(D=T^2-2\tr(Q^2)\).
+We write \(S_k(p)\) when \(p\) is a sum of at most \(k\) squares
+in its specified ring, and \(\ell(p)\) for the least such \(k\) when it
+exists. An unrestricted sum of squares has finitely many summands.
+
+\begin{theorem}[The Robinson multiplier cone]\label{thm:cone}
+For every \(Q\in\Sym_3(\Q)\),
+\[
+ q_QR\text{ is a sum of squares in }\cP
+ \quad\Longleftrightarrow\quad
+ 0\le \tr Q\quad\text{and}\quad 2\tr(Q^2)\le(\tr Q)^2 .
+\]
+\end{theorem}
+
+The proof uses a five-dimensional space of quartics determined by
+the zeros of \(R\). I used Python computations and AI assistance to
+discover the identities and develop the proofs.
+The Lean 4.36.0 kernel independently checked all three main theorems
+(Section~\ref{sec:audit}).
+
+\newpage
+Write \(\cK=\{Q\in\Sym_3(\Q): T\ge0,\ D\ge0\}\) for the multiplier
+cone. On the diagonal, the discriminant
+\(D\) for \(Q=\diag(a^2,b^2,c^2)\) is the Heron product
+\begin{equation}\label{eq:heron}
+ H(a,b,c)=(a+b+c)(-a+b+c)(a-b+c)(a+b-c).
+\end{equation}
+
+\begin{theorem}[Square budgets for the fixed Robinson form]\label{thm:budget}
+The following three statements hold.
+\begin{clauses}
+\item For every \(Q\in\Sym_3(\Q)\), every \(U\in\Q^{3\times3}\)
+with \(U\T U=I\), and every \(k\in\N\),
+\[
+ S_k(q_{U\T Q U}R)\ \Longleftrightarrow\ S_k(q_QR).
+\]
+\item Let \(\lambda,a,b,c\) be positive rationals and
+\(Q=\lambda\diag(a^2,b^2,c^2)\). For every \(k\in\N\),
+\[
+ S_k(q_QR)\ \Longleftrightarrow\
+ k\ge4\ \text{ and }\ S_{k-4}\bigl(\lambda H(a,b,c)\bigr),
+\]
+where the scalar squares on the right lie in \(\Q\).
+\item For every positive even \(n\in\N\),
+\(\ell\bigl((x^2+n^2y^2+n^2z^2)R\bigr)=8\).
+\end{clauses}
+\end{theorem}
+
+Two other classical ternary sextics have the same real diagonal
+criterion \cite{reznick}. We use the Motzkin form \(M\) and the cyclic
+Choi--Lam form \(C\) in the conventions
+\begin{equation}\label{eq:MC}
+\begin{aligned}
+ M&=x^4y^2+x^2y^4+z^6-3x^2y^2z^2,\\
+ C&=x^4y^2+y^4z^2+z^4x^2-3x^2y^2z^2.
+\end{aligned}
+\end{equation}
+Let \(\tau\) fix the diagonal of \(Q\) and send its ordered mixed entries
+\((Q_{yz},Q_{zx},Q_{xy})\) to \((Q_{xy},Q_{yz},Q_{zx})\).
+For a column \(v\in\Q^3\) put \(N(v)=(v\T v)I-vv\T\).
+
+\begin{theorem}[Transfer and the three-square loci]\label{thm:transfer}
+The following statements hold over \(\Q\).
+\begin{clauses}
+\item For every \(Q\in\Sym_3(\Q)\) and \(k\in\N\),
+\[
+ S_k(q_QM)\iff S_k(q_QR),\qquad
+ S_k(q_QC)\iff S_k(q_{\tau Q}R).
+\]
+\item For every \(Q\in\Sym_3(\Q)\), \(q_QM\) is a sum of squares in
+\(\cP\) iff \(Q\in\cK\), and \(q_QC\) is a sum of squares in \(\cP\)
+iff \(Q\in\cK\).
+\item For every \(Q\in\Sym_3(\Q)\),
+\[
+ \begin{aligned}
+ S_3(q_QM)&\iff \exists v\in\Q^3,\ Q=N(v),\\
+ S_3(q_QC)&\iff \exists v\in\Q^3,\ \tau Q=N(v).
+ \end{aligned}
+\]
+\item For every \(v=(i,j,k)\T\in\Q^3\), let \(Q=N(v)\). Then
+\(\det(\tau Q)=C(i,j,k)\), and \(S_3(q_QC)\) holds iff at least two
+coordinates of \(v\) vanish or \(i^2=j^2=k^2\).
+\item For \(Q=N((1,1,0)\T)\), so that \(q_Q=(x-y)^2+2z^2\),
+\(\ell(q_QM)=3\) and \(\ell(q_QC)=4\).
+\end{clauses}
+\end{theorem}
+
+Part (c) specifies equality of rational matrices and thus fixes the
+permitted scale. Part (d) singles out three coordinate axes and four
+body diagonals among nonzero projective normal directions. The zero
+normal gives the zero polynomial in all three families.
+
+\section{Formal definitions and notation}\label{sec:defs}
+
+We identify homogeneous quadratic forms with symmetric matrices by
+\[
+ Q=\begin{pmatrix}a&f&e\\f&b&d\\e&d&c\end{pmatrix},\qquad
+ q_Q=ax^2+by^2+cz^2+2(dyz+ezx+fxy).
+\]
+In these coordinates \(\tr(Q^2)=a^2+b^2+c^2+2(d^2+e^2+f^2)\).
+Writing \(Q_0=Q-(T/3)I\) and
+\(\|B\|_F^2=\tr(B\T B)\) gives
+\[
+ D=T^2/3-2\|Q_0\|_F^2.
+\]
+At fixed \(T>0\), the admissible \(Q_0\) are the rational points of a
+closed ball of radius \(T/\sqrt{6}\) in the five-dimensional trace-zero
+space. At trace zero the cone consists of the origin. Its boundary
+also contains nonsingular multipliers. For example, the matrix with
+diagonal \(2,2,2\) and all mixed entries \(1\) has \(D=0\) and
+determinant \(4\).
+
+For \(A=\cP\) or \(A=\Q\) the budget predicate has the precise meaning
+\begin{equation}\label{eq:budgetdef}
+ S_k(p)\quad\Longleftrightarrow\quad
+ \exists (f_1,\ldots,f_k)\in A^k,\quad p=\sum_{j=1}^k f_j^2 .
+\end{equation}
+Zero summands allow padding. The empty sum gives \(S_0(p)\iff p=0\),
+and \(k-4\) in Theorem~\ref{thm:budget} is natural subtraction.
+A polynomial witness in \eqref{eq:budgetdef} has no imposed degree
+bound. Homogeneity and vanishing at rational points will force it into
+a small space of quartics.
+
+\section{Proof architecture and key constructions}\label{sec:proofs}
+
+\subsection{Five quartics and a unique Gram matrix}\label{sec:gram}
+
+Set \(\alpha=x^2-y^2\), \(\beta=x^2-z^2\), and \(\gamma=y^2-z^2\).
+For each \(F\in\{R,M,C\}\) choose the column \(b_F\) of quartics given by
+\begin{equation}\label{eq:bases}
+\begin{aligned}
+ b_R\T={}&\bigl(-xy\alpha,-xz\beta,\alpha(x^2+y^2-z^2),
+                      -yz\gamma,\gamma(x^2-y^2-z^2)\bigr),\\
+ b_M\T={}&\bigl(z^4-x^2y^2,-yz\beta,xy(\gamma+\beta),xz\gamma,xy\gamma\bigr),\\
+ b_C\T={}&\bigl(-xz\gamma,yz\alpha,y^2\beta-z^2\alpha,xy\beta,y^2\beta\bigr).
+\end{aligned}
+\end{equation}
+For \(Q\) as in Section~\ref{sec:defs}, put \(\eta=(b-a-c)/2\) and
+\begin{equation}\label{eq:G}
+ G_Q=\begin{pmatrix}
+ c&d&-f&-e&0\\
+ d&b&-e&f&e\\
+ -f&-e&a&0&\eta\\
+ -e&f&0&a&d\\
+ 0&e&\eta&d&c
+ \end{pmatrix}.
+\end{equation}
+Multiplication gives the three polynomial identities
+\begin{equation}\label{eq:threegrams}
+ q_Q R=b_R\T G_Q b_R,\qquad
+ q_Q M=b_M\T G_Q b_M,\qquad
+ q_Q C=b_C\T G_{\tau Q} b_C .
+\end{equation}
+
+\Needspace{6\baselineskip}
+To see why these identities recover every SOS, suppose a nonzero
+homogeneous octic equals \(\sum_j f_j^2\). A sum of rational polynomial
+squares vanishes only if every summand vanishes, by evaluation on
+\(\Q^3\). If \(r,s\) are the least and greatest degrees occurring among
+the \(f_j\), the extreme parts of the sum have degrees \(2r,2s\).
+Homogeneity gives \(2r=2s=8\), so each nonzero \(f_j\) is a quartic
+form. For the zero octic every
+summand vanishes.
+
+For \(R\), the ten rational projective zeros used here are
+\((1,\pm1,\pm1)\), \((0,1,\pm1)\), \((1,0,\pm1)\), and
+\((1,\pm1,0)\). Each summand vanishes at all ten. On the six quartic
+monomials with all exponents even, the points give four independent
+conditions. In the parity class \(xy(Ax^2+By^2+C'z^2)\) they give
+\(A+B+C'=0\) and \(A+B=0\), and the other two mixed parity classes
+give their permutations. Separation by signs therefore leaves
+\(2+1+1+1=5\) dimensions.
+
+For \(M\) and \(C\) one also uses restrictions to coordinate planes.
+If a square of a coordinate power \(u^{2e}\) divides a sum of squares,
+then \(u^e\) divides each summand. The coefficient of the lowest
+occurring power in the sum is itself a nonzero sum of squares unless
+all corresponding coefficients vanish. For \(M\), restriction to
+either \(x=0\) or \(y=0\) forces divisibility of each restricted
+quartic by \(z^3\). For \(C\) the restrictions to \(x=0,y=0,z=0\)
+give the respective divisors \(y^2z,xz^2,x^2y\).
+In each case nine quartic monomials survive. Evaluation at
+\((1,\pm1,\pm1)\) imposes four independent conditions, one in each
+parity class. The five displayed quartics for each family satisfy
+these constraints.
+
+To check both linear independence and uniqueness, let \(K_F\) be
+the \(45\times15\) matrix whose columns contain the
+ordinary monomial coefficients of \(b_{F,i}b_{F,j}\), \(1\le i\le j\le5\),
+in degree eight. The entries of \eqref{eq:bases} give the following
+integer determinants.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Sextic \(F\) & \(R\) & \(M\) & \(C\)\\
+\midrule
+\(\det(K_F\T K_F)\) & \(2^9\cdot3^9\cdot5^6\cdot7^2\)
+ & \(2^{10}\cdot3\cdot7^2\cdot11\cdot41\) & \(2^{10}\cdot3^3\cdot11^3\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus the fifteen products are independent. In particular each column
+\(b_F\) lists a basis for its five-dimensional quartic space.
+Writing the summands in that basis and comparing coefficients now gives
+\begin{equation}\label{eq:factor}
+ S_k(q_QF)\ \Longleftrightarrow\
+ \exists B\in\Q^{k\times5},\quad B\T B=G_{A_F},
+ \qquad A_R=A_M=Q,\quad A_C=\tau Q .
+\end{equation}
+Conversely the \(k\) entries of \(Bb_F\) are the required polynomials.
+This use of the Gram method \cite{clr,cpsv} keeps the number of rows
+through both implications.
+
+\subsection{The trace-free pencil and the closed cone}\label{sec:pencil}
+
+Let \(\cV\) be the symmetric trace-zero \(3\times3\) matrices over \(\Q\).
+For \(h=(u,v,w,s,t)\T\), introduce the linear bijection
+\[
+ Y(h)=\begin{pmatrix}t&u&-v\\u&w-t&s\\-v&s&-w\end{pmatrix}.
+\]
+In these coordinates the quadratic form and its determinant satisfy
+\begin{equation}\label{eq:pencil}
+ h\T G_Qh=\tr\bigl((\tfrac T2 I-Q)Y(h)^2\bigr),
+ \qquad 4\det G_Q=D\det Q .
+\end{equation}
+Both follow by expansion of \eqref{eq:G}. Saunderson's trace-free
+pencil describes the first derivative relaxation of the positive
+semidefinite cone \cite[Theorem~2]{saunderson}. Here its matrix
+argument is \(TI-2Q\), whose first two elementary symmetric functions
+are \(T\) and \(D\). The quartic identities \eqref{eq:threegrams}
+identify this cone with a multiplier problem.
+
+Suppose first that \(q_QR\) is SOS. By \eqref{eq:factor}, \(G_Q\)
+is positive semidefinite over \(\R\). Its diagonal contains \(a,b,c\),
+so \(T\ge0\). At the identity the pencil is
+\(\tfrac12\tr(Y^2)>0\) for every nonzero real symmetric \(Y\).
+Consequently \(G_{(1-r)Q+rI}\) is positive definite for \(0<r\le1\).
+If \(D(Q)<0\), continuity and \(D(I)=3\) give a point on this
+segment with \(D=0\), contradicting the determinant identity.
+
+Conversely let \(T,D\ge0\). For trace-free symmetric \(Y\), put
+\(m=\tr(Y^2)/2\) and \(K=mI-Y^2\). Then
+\(\tr K=m\) and \(\tr(K^2)=m^2\), since Cayley--Hamilton gives
+\(\tr(Y^4)=(\tr(Y^2))^2/2\) for a traceless \(3\times3\) matrix.
+Hence \(\|K-(m/3)I\|_F^2=2m^2/3\). The trace-free part of \(Q\)
+has squared norm at most \(T^2/6\). Cauchy--Schwarz gives
+\[
+ h\T G_Qh=\tr(QK)\ \ge\
+ \frac{Tm}{3}-\sqrt{\frac{T^2}{6}\frac{2m^2}{3}}=0.
+\]
+A rational positive semidefinite form diagonalizes by rational
+congruence with nonnegative rational weights. Each weight \(m'/n'\),
+with \(m'\ge0,n'>0\) integral, is the sum of \(m'n'\) copies of
+\((1/n')^2\). Substitution of the basis quartics gives a finite rational
+SOS, including for a singular Gram matrix. This proves
+Theorem~\ref{thm:cone}. A four-square realization of each weight
+also gives the familiar rational Gram bound \cite[Lemma~1.6]{cpsv}.
+
+\subsection{Conjugation, four squares, and the Heron product}\label{sec:diagonal}
+
+For \(U\T U=I\) the map \(Y\mapsto UYU\T\) is a rational bijection
+of \(\cV\). Cyclicity of trace in \eqref{eq:pencil} gives
+\[
+ \tr\bigl((\tfrac T2I-U\T Q U)Y^2\bigr)
+ =\tr\bigl((\tfrac T2I-Q)(UYU\T)^2\bigr).
+\]
+Composition with this linear change or its inverse preserves the row
+count in \eqref{eq:factor}. This proves Theorem~\ref{thm:budget}(a)
+with \(R\) fixed.
+
+For part (b) take \(Q=\lambda\diag(a^2,b^2,c^2)\).
+A single square completion in the \((w,t)\)-plane gives a useful
+change of coordinates. Set
+\[
+ (z_1,z_2,z_3,z_4,z_5)=
+ \left(cu,bv,as,\;aw+\frac{b^2-a^2-c^2}{2a}t,\;\frac{t}{2a}\right).
+\]
+Its determinant has absolute value \(abc/2>0\), and
+\begin{equation}\label{eq:fourplus}
+ h\T G_Qh=\lambda(z_1^2+z_2^2+z_3^2+z_4^2)+\lambda H(a,b,c)z_5^2 .
+\end{equation}
+This change remains invertible at \(H=0\). By Lagrange's theorem
+\(\lambda\) is a sum of four rational squares (apply the integer
+theorem to numerator times denominator). Left multiplication by a
+rational quaternion of norm \(\lambda\) has matrix \(L\) with
+\(L\T L=\lambda I_4\), so we may take the first four weights in
+\eqref{eq:fourplus} to be \(1\).
+
+In any \(k\)-row factorization, the first four columns are now
+orthonormal rational vectors. This forces \(k\ge4\). To send a unit
+column \(p\ne e_1\) to \(e_1\), use the rational reflection
+\(I-2dd\T/(d\T d)\) with \(d=p-e_1\). If \(p=e_1\) use the identity.
+Repeat in successive coordinate complements. The last column lies in
+the remaining \(k-4\) coordinates and has squared norm \(\lambda H\).
+Conversely any scalar witness in those coordinates can be appended to
+the four coordinate columns. This proves the budget equivalence.
+In particular \(H=0\) gives minimum four, \(H<0\) excludes every
+budget, and for \(H>0\) the minimum is \(4+\ell(\lambda H)\).
+
+For \(a=1,\ b=c=n\), one has \(H=4n^2-1\). When \(n\) is positive
+and even, this positive integer is \(7\bmod 8\). A rational
+three-square representation would give
+\(r_1^2+r_2^2+r_3^2=(4n^2-1)d^2\) with integral \(r_i\) and a least
+positive common denominator \(d\). An odd \(d\) is excluded by the
+square residues \(0,1,4\bmod 8\). For even \(d\), reduction modulo
+four forces all \(r_i\) even, contradicting minimality of \(d\).
+Four scalar squares suffice by Lagrange's theorem. This proves the
+minimum in Theorem~\ref{thm:budget}(c).
+
+\subsection{The rational normal and the common directions}\label{sec:normals}
+
+The two equivalences of Theorem~\ref{thm:transfer}(a) follow at once
+from the identical matrices on the right of \eqref{eq:factor}.
+Existence of some finite budget and invariance of \(T,D\) under
+\(\tau\) then give part (b). It remains to determine when \(G_Q\) has
+a rational factor with three rows.
+
+Such a factor gives \(\rank G_Q\le3\), so the determinant and all
+four-row minors vanish. In particular, the constant and linear terms of
+\(4\det G_{Q+rI}\) vanish. Differentiating the polynomial identity
+in \eqref{eq:pencil} at \(r=0\) gives
+\[
+ D\det Q=0,\qquad D e_2(Q)+2T\det Q=0,\qquad
+ 4e_2(Q)=D+T^2,
+\]
+where \(e_2\) denotes the sum of the principal two-row minors.
+By Theorem~\ref{thm:cone}, \(D\ge0\). If \(D>0\) the first two
+identities give \(\det Q=e_2(Q)=0\), contradicting the third.
+Thus \(D=0\). For \(Q\ne0\), feasibility gives \(T>0\), and hence
+\(\det Q=0\).
+
+Put \(P=(T/2)I-Q\). Direct calculation gives \(e_2(P)=D/4\) and
+\(\det P=TD/8-\det Q\). For a symmetric three-by-three matrix,
+\[
+ \|\adj P\|_F^2=e_2(P)^2-2\tr(P)\det P .
+\]
+Thus \(\adj P=0\). Since \(\tr P=T/2>0\), \(P\) has rank one and a
+positive diagonal entry. Taking the corresponding column \(v\) and
+the reciprocal \(\mu\) of its diagonal entry gives \(P=\mu vv\T\)
+with rational \(v\ne0,\mu>0\). It follows that \(Q=\mu N(v)\) and
+the pencil is \(\mu\|Yv\|^2\).
+
+The scale is essential here. For \(v=(i,j,k)\T\), the map \(h\mapsto
+Y(h)v\) has matrix
+\[
+ A_v=\begin{pmatrix}j&-k&0&0&i\\ i&0&j&k&-j\\0&-i&-k&j&0\end{pmatrix}.
+\]
+It has full row rank for \(v\ne0\). If \(i\ne0\), columns \(1,2,5\)
+have determinant \(-i(i^2+j^2)\). If \(i=0,\ j\ne0\), columns
+\(1,4,5\) have determinant \(j^3\). For \(i=j=0,\ k\ne0\),
+columns \(2,4,3\) have determinant \(k^3\).
+Choose an invertible three-column submatrix \(A\). In a factor
+\(B\T B=\mu A_v\T A_v\) with three rows, the corresponding submatrix
+\(B'\) satisfies \((\det B')^2=\mu^3(\det A)^2\). Thus
+\(\mu=(\det B'/(\mu\det A))^2\), and its rational square root can
+be absorbed into \(v\). Conversely, for \(Q=N(v)\) the three entries
+of \(Y(h)v\) already give a factor. The zero matrix arises from
+\(v=0\). Together with \eqref{eq:factor} this proves part (c).
+
+For part (d), expansion gives \(\det(\tau N(v))=C(i,j,k)\).
+Write \(p=i^2,\ q=j^2,\ r=k^2\). The three nonnegative terms
+\(p^2q,q^2r,r^2p\) have geometric mean \(pqr\). With \(pqr>0\),
+equality of their arithmetic and geometric means forces \(p=q=r\).
+With \(pqr=0\), equality requires at least two of \(p,q,r\) to vanish.
+A three-square factor for the cyclic product requires \(\tau N(v)\)
+to be a normal multiplier and hence singular. Conversely on an axis
+\(\tau N(v)=N(v)\), and for \(i^2=j^2=k^2\) one checks
+\(\tau N((i,j,k)\T)=N((k,i,j)\T)\). These give the required witnesses
+in every equality case.
+
+\Needspace{13\baselineskip}
+\subsection{Two explicit certificates for the same multiplier}\label{sec:witness}
+
+Take \(q_*=(x-y)^2+2z^2\), and retain \(\alpha,\beta,\gamma\) from
+\eqref{eq:bases}. With \(J=x^2y^2-z^4\), the two certificates are
+\begin{align}
+ q_*M={}&(xz\gamma+yz\beta)^2+(xy\gamma-J)^2+(xy\beta-J)^2,
+ \label{eq:certM}\\
+ q_*C={}&(xz\gamma+yz\alpha)^2+(xz\gamma)^2+(z^2\alpha)^2
+                      +((y^2-xy)\beta)^2 . \label{eq:certC}
+\end{align}
+For \(Q=N((1,1,0)\T)\), the principal minor of \(G_Q\) on indices
+\(1,2,5\) has determinant \(4\). The leading four-row principal minor
+of \(G_{\tau Q}\) has determinant \(1\). Equation~\eqref{eq:factor}
+forces the respective lower bounds three and four. The two displayed
+identities attain them, proving Theorem~\ref{thm:transfer}(e).
+
+The same minor gives a simple arithmetic obstruction after rescaling.
+Doubling \(Q=N((1,1,0)\T)\) preserves the rank of \(G_Q\) and
+multiplies its principal minor on indices \(1,2,5\) by \(2^3\).
+The new determinant is \(32\). A rational three-row factor would make
+it a rational square, so the doubled Motzkin product needs more than
+three squares.
+
+\section{Lean 4 formalization and verification audit}\label{sec:audit}
+
+The polynomial ring in the artifact is \texttt{MvPolynomial (Fin 3)}
+over \(\Q\). Mathlib's \texttt{IsSumSq} records unrestricted finite
+sums. The length predicate uses a function on \texttt{Fin k}, as in
+\eqref{eq:budgetdef}. The formal reduction to quartics restricts a
+polynomial to \((tx,ty,tz)\), strips common powers of \(t\) from the
+summands, and extracts the degree-four coefficient. It then solves
+finite systems of point evaluations to certify uniqueness. Rational
+factorizations retain the same \texttt{Fin k} index through all changes
+of coordinates.
+
+The repository pins Lean 4.36.0 and the matching Mathlib revision.
+Each module has a definitions file, sanity checks, a target proposition,
+a proof, and a verifier. Table~\ref{tab:audit} counts physical source
+lines including comments and blank lines. The common output of
+\texttt{\#print axioms} is the set
+\(\mathcal A=\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}\).
+
+\begin{table}[htbp]
+\centering
+\caption{Source size and transitive axiom dependencies of the verified targets.}
+\label{tab:audit}
+\small
+\begin{tabular}{@{}lcrrc@{}}
+\toprule
+Module & Theorem & Proof lines & All Lean lines & Axioms\\
+\midrule
+\texttt{PureMathNicheDiscovery}   & \ref{thm:cone}     & 430 & 585 & \(\mathcal A\)\\
+\texttt{DeepDiveExpansionFollowup3} & \ref{thm:budget}   & 690 & 825 & \(\mathcal A\)\\
+\texttt{DeepDiveExpansionFollowup7} & \ref{thm:transfer} & 687 & 854 & \(\mathcal A\)\\
+\midrule
+Total & & 1,807 & 2,264 &\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All three verifier invocations succeeded. The source audit found zero
+proof placeholders and zero custom axioms. The accompanying
+\texttt{AUDIT.md} maps each numbered clause to its exact Lean
+declaration and records the dependency revision. The \texttt{README.md}
+gives the standalone build, verification, and exploration commands.
+
+\Needspace{16\baselineskip}
+\section{Discussion and open questions}
+
+For a strict triangle the form in \eqref{eq:fourplus} has rank five.
+Over \(\R\) this gives exactly five squares for the corresponding
+octic. The general real upper bound for ternary SOS octics is also five
+\cite{bds}. Over \(\Q\), the last scalar coefficient can require four
+squares by itself. The positive even isosceles family realizes the
+resulting length eight with primitive integral multipliers.
+
+The factorization criterion \eqref{eq:factor} also applies to rational
+matrices outside the scaled square-diagonal family. Can the least row
+count there be expressed directly in the six multiplier entries by
+explicit arithmetic conditions? Even among diagonal matrices, the
+ratios of the nonzero coefficients need not be rational squares.
+A second question concerns the scope of the transfer. Which other
+ternary sextics have quartic vanishing conditions that yield a unique
+five-dimensional Gram form rationally congruent to this pencil?
+Such a congruence would transport individual square budgets as well
+as feasibility.
+
+\begin{thebibliography}{9}
+\bibitem{bds}
+G.~Blekherman, A.~Dunbar, and R.~Sinn.
+Pythagoras numbers for ternary forms.
+\emph{Proc. Amer. Math. Soc.} \textbf{153} (2025), 4177--4195.
+\href{https://doi.org/10.1090/proc/17336}{doi:10.1090/proc/17336}.
+
+\bibitem{clr}
+M.~D.~Choi, T.~Y.~Lam, and B.~Reznick.
+Sums of squares of real polynomials.
+\emph{Proc. Sympos. Pure Math.} \textbf{58}, part 2 (1995), 103--126.
+\href{https://doi.org/10.1090/pspum/058.2/1327293}{doi:10.1090/pspum/058.2/1327293}.
+
+\bibitem{cpsv}
+L.~Chua, D.~Plaumann, R.~Sinn, and C.~Vinzant.
+Gram spectrahedra. \emph{Contemp. Math.} \textbf{697} (2017), 81--105.
+\href{https://arxiv.org/abs/1608.00234}{arXiv:1608.00234}.
+
+\bibitem{reznick}
+B.~Reznick. On the absence of uniform denominators in Hilbert's 17th
+problem. \emph{Proc. Amer. Math. Soc.} \textbf{133} (2005), 2829--2834.
+\href{https://doi.org/10.1090/S0002-9939-05-07879-2}{doi:10.1090/S0002-9939-05-07879-2}.
+
+\bibitem{robinson}
+R.~M.~Robinson. Some definite polynomials which are not sums of squares
+of real polynomials. In \emph{Selected Questions of Algebra and Logic}
+(in Russian), Nauka, Novosibirsk, 1973, 264--282.
+
+\bibitem{saunderson}
+J.~Saunderson. A spectrahedral representation of the first derivative
+relaxation of the positive semidefinite cone.
+\emph{Optim. Lett.} \textbf{12} (2018), 1475--1486.
+\href{https://doi.org/10.1007/s11590-018-1246-x}{doi:10.1007/s11590-018-1246-x}.
+\end{thebibliography}
+\end{document}

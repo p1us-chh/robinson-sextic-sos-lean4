@@ -1,0 +1,25 @@
+cff-version: "1.2.0"
+message: "Please cite the preprint below when using the paper or its Lean proof artifact."
+type: software
+title: "Rational Quadratic Multipliers and Sum-of-Squares Lengths for the Robinson Sextic"
+authors:
+  - family-names: Chen
+    given-names: Haohe
+    affiliation: Independent Researcher
+version: "1.0.0"
+license: MIT
+keywords:
+  - Robinson sextic
+  - sums of squares
+  - rational quadratic forms
+  - Gram matrices
+  - Lean 4
+preferred-citation:
+  type: unpublished
+  title: "Rational Quadratic Multipliers and Sum-of-Squares Lengths for the Robinson Sextic"
+  authors:
+    - family-names: Chen
+      given-names: Haohe
+      affiliation: Independent Researcher
+  year: 2026
+  notes: "Preprint with a Lean 4.36.0 proof artifact."

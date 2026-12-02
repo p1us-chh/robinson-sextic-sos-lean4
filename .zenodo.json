@@ -1,0 +1,23 @@
+{
+  "title": "Rational Quadratic Multipliers and Sum-of-Squares Lengths for the Robinson Sextic",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "Preprint and independently checked Lean 4.36.0 proofs by Haohe Chen. For the fixed Robinson sextic, two trace inequalities classify all rational homogeneous quadratic multipliers that yield finite sums of rational polynomial squares, including the boundary. Rational orthogonal conjugation preserves each square budget. Positive scaled square-diagonal families reduce to a scalar Heron product and include octics of minimum rational length eight. Transfers to the Motzkin and cyclic Choi–Lam sextics identify their rational three-square loci and give minima three and four at the same multiplier. The repository includes the paper, proof sources, verification audit and Python exploration scripts.",
+  "creators": [
+    {
+      "name": "Chen, Haohe"
+    }
+  ],
+  "keywords": [
+    "Robinson sextic",
+    "sums of squares",
+    "rational quadratic forms",
+    "Gram matrices",
+    "Motzkin polynomial",
+    "Choi–Lam sextic",
+    "Lean 4",
+    "real algebraic geometry"
+  ],
+  "license": "MIT",
+  "access_right": "open"
+}
